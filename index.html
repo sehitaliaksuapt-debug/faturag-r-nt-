@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ApartmanYönet — Kat Maliki Portalı</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f3fb;
+  --bg2:#ffffff;
+  --bg3:#e8edf8;
+  --border:#dde4f4;
+  --border2:#c5d0ee;
+  --accent:#2d4fd6;
+  --accent2:#4263eb;
+  --accent-light:#eef1ff;
+  --accent-soft:#dbe4ff;
+  --text:#141829;
+  --text2:#353a5a;
+  --muted:#7b82a8;
+  --muted2:#b2b8d4;
+  --danger:#c92a2a;
+  --danger-bg:#fff5f5;
+  --danger-soft:#ffc9c9;
+  --success:#2b8a3e;
+  --success-bg:#ebfbee;
+  --success-soft:#b2f2bb;
+  --warn:#e67700;
+  --warn-bg:#fff9db;
+  --warn-soft:#ffe066;
+  --shadow-xs:0 1px 4px rgba(30,45,120,.07);
+  --shadow-sm:0 2px 12px rgba(30,45,120,.09);
+  --shadow-md:0 6px 28px rgba(30,45,120,.13);
+  --shadow-lg:0 14px 52px rgba(30,45,120,.18);
+  --r:14px;--r-sm:9px;--r-lg:18px;--r-xl:24px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+/* ── LOGIN ── */
+#loginScreen{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#dce4ff 0%,#f0f3fb 45%,#e4f0e8 100%);
+  z-index:1000;padding:1.5rem;
+}
+.login-wrap{width:100%;max-width:400px;}
+.login-brand{text-align:center;margin-bottom:2.2rem;}
+
+/* LOGO */
+.login-logo-wrap{
+  display:flex;align-items:center;justify-content:center;gap:.9rem;
+  margin-bottom:.6rem;
+}
+.login-logo-icon{
+  width:52px;height:52px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-radius:15px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 28px rgba(45,79,214,.38);
+  flex-shrink:0;
+}
+.login-logo-icon svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.login-logo-text{text-align:left;}
+.login-logo-text h1{font-size:1.45rem;font-weight:800;color:var(--text);letter-spacing:-.5px;line-height:1.1;}
+.login-logo-text span{font-size:.78rem;color:var(--muted);font-weight:500;}
+
+.login-box{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-xl);
+  padding:2rem;box-shadow:var(--shadow-lg);
+  animation:fadeUp .45s cubic-bezier(.22,1,.36,1);
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:none;}}
+.field{margin-bottom:1rem;}
+.field label{display:block;font-size:.72rem;font-weight:700;color:var(--text2);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.6px;}
+.field select,.field input{
+  width:100%;background:var(--bg3);border:1.5px solid var(--border);
+  color:var(--text);padding:.72rem 1rem;border-radius:var(--r-sm);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:.88rem;outline:none;transition:all .2s;
+}
+.field select:focus,.field input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(45,79,214,.1);}
+.btn-login{
+  width:100%;padding:.88rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;border:none;border-radius:var(--r-sm);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.92rem;font-weight:700;cursor:pointer;transition:all .2s;
+  box-shadow:0 4px 18px rgba(45,79,214,.32);
+  letter-spacing:.2px;
+}
+.btn-login:hover{transform:translateY(-1px);box-shadow:0 7px 24px rgba(45,79,214,.42);}
+.error-msg{
+  background:var(--danger-bg);border:1px solid var(--danger-soft);color:var(--danger);
+  padding:.55rem .9rem;border-radius:var(--r-sm);font-size:.78rem;
+  margin-top:.65rem;display:none;font-weight:600;text-align:center;
+}
+.loading-state{text-align:center;padding:2rem;color:var(--muted);font-size:.85rem;}
+.spinner{
+  width:28px;height:28px;border:3px solid var(--border);
+  border-top-color:var(--accent);border-radius:50%;
+  animation:spin .7s linear infinite;margin:0 auto .8rem;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── APP ── */
+#app{display:none;}
+
+/* ── HEADER ── */
+.app-header{
+  background:#fff;
+  border-bottom:1px solid var(--border);
+  padding:0 1.8rem;
+  height:66px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+  box-shadow:0 2px 12px rgba(30,45,120,.07);
+}
+.header-brand{display:flex;align-items:center;gap:.85rem;}
+.header-logo{
+  width:40px;height:40px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-radius:11px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 14px rgba(45,79,214,.3);
+  flex-shrink:0;
+}
+.header-logo svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.header-brand-text{}
+.header-apt-name{font-size:1rem;font-weight:800;color:var(--text);letter-spacing:-.3px;line-height:1.1;}
+.header-sub{font-size:.68rem;color:var(--muted);font-weight:500;margin-top:1px;}
+.header-right{display:flex;align-items:center;gap:.65rem;}
+.header-pill{
+  display:flex;align-items:center;gap:.4rem;
+  background:var(--bg3);border:1px solid var(--border);
+  padding:.4rem .85rem;border-radius:20px;
+  font-size:.72rem;font-weight:600;color:var(--muted);
+  transition:all .2s;cursor:pointer;
+}
+.header-pill:hover{border-color:var(--border2);color:var(--text2);}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--success);display:inline-block;}
+.btn-logout-top{
+  background:transparent;border:1.5px solid var(--border2);
+  color:var(--muted);padding:.42rem .9rem;border-radius:8px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.74rem;font-weight:700;cursor:pointer;transition:all .2s;
+}
+.btn-logout-top:hover{border-color:var(--danger-soft);color:var(--danger);background:var(--danger-bg);}
+
+/* ── CONTENT ── */
+.content{padding:2rem 1.5rem;max-width:940px;margin:0 auto;}
+
+/* ── HERO BANNER ── */
+.hero-banner{
+  background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%);
+  border-radius:var(--r-xl);
+  padding:1.8rem 2rem;
+  margin-bottom:1.6rem;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 8px 32px rgba(45,79,214,.28);
+  position:relative;overflow:hidden;
+}
+.hero-banner::before{
+  content:'';position:absolute;right:-60px;top:-60px;
+  width:220px;height:220px;border-radius:50%;
+  background:rgba(255,255,255,.07);
+}
+.hero-banner::after{
+  content:'';position:absolute;right:60px;bottom:-80px;
+  width:160px;height:160px;border-radius:50%;
+  background:rgba(255,255,255,.05);
+}
+.hero-text h2{font-size:1.35rem;font-weight:800;color:#fff;letter-spacing:-.4px;margin-bottom:.2rem;}
+.hero-text p{font-size:.82rem;color:rgba(255,255,255,.72);font-weight:500;}
+.hero-icon{font-size:3rem;opacity:.9;position:relative;z-index:1;}
+
+/* ── ÖZET KARTLAR ── */
+.summary-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1rem;margin-bottom:1.6rem;
+}
+.sum-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:1.3rem 1.4rem;box-shadow:var(--shadow-xs);
+  transition:all .22s;position:relative;overflow:hidden;
+}
+.sum-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);}
+.sum-card-accent{
+  position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r-lg) var(--r-lg) 0 0;
+}
+.sum-card-accent.blue{background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.sum-card-accent.green{background:linear-gradient(90deg,var(--success),#40c057);}
+.sum-card-accent.red{background:linear-gradient(90deg,var(--danger),#fa5252);}
+.sum-card-inner{display:flex;align-items:flex-start;justify-content:space-between;margin-top:.3rem;}
+.sum-icon-wrap{
+  width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+  flex-shrink:0;
+}
+.sum-icon-wrap.blue{background:var(--accent-light);}
+.sum-icon-wrap.green{background:var(--success-bg);}
+.sum-icon-wrap.red{background:var(--danger-bg);}
+.sum-label{font-size:.65rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.3rem;}
+.sum-value{font-size:1.4rem;font-weight:800;color:var(--text);letter-spacing:-.6px;line-height:1.1;}
+.sum-value.success{color:var(--success);}
+.sum-value.danger{color:var(--danger);}
+
+/* ── SECTION HEADER ── */
+.section-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1rem;
+}
+.section-title{
+  font-size:.75rem;font-weight:800;color:var(--muted);
+  text-transform:uppercase;letter-spacing:1px;
+  display:flex;align-items:center;gap:.5rem;
+}
+.section-title::before{
+  content:'';display:inline-block;width:3px;height:14px;
+  background:var(--accent);border-radius:2px;
+}
+
+/* ── AY FİLTRE ── */
+.month-filter{
+  display:flex;gap:.5rem;flex-wrap:wrap;
+  margin-bottom:1.4rem;padding:.75rem 1rem;
+  background:#fff;border:1px solid var(--border);
+  border-radius:var(--r);box-shadow:var(--shadow-xs);
+}
+.month-btn{
+  padding:.38rem .9rem;background:transparent;border:1.5px solid transparent;
+  color:var(--muted);border-radius:20px;font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.74rem;font-weight:700;cursor:pointer;transition:all .18s;
+}
+.month-btn:hover{background:var(--bg3);color:var(--text2);border-color:var(--border);}
+.month-btn.active{
+  background:var(--accent);border-color:var(--accent);
+  color:#fff;box-shadow:0 3px 12px rgba(45,79,214,.3);
+}
+
+/* ── GİDER KARTLAR ── */
+.gider-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem;}
+.gider-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:1.3rem;box-shadow:var(--shadow-xs);transition:all .22s;
+  animation:fadeUp .3s ease;
+  display:flex;flex-direction:column;gap:.7rem;
+}
+.gider-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);border-color:var(--accent-soft);}
+.gider-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;}
+.gider-tur{
+  background:var(--accent-light);color:var(--accent);
+  border:1px solid var(--accent-soft);
+  padding:.22rem .7rem;border-radius:20px;
+  font-size:.68rem;font-weight:800;white-space:nowrap;
+}
+.gider-tutar{font-size:1.25rem;font-weight:800;color:var(--text);letter-spacing:-.5px;white-space:nowrap;}
+.gider-desc{color:var(--muted);font-size:.8rem;line-height:1.5;flex:1;}
+.gider-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:.75rem;border-top:1px solid var(--border);
+}
+.gider-tarih{font-size:.7rem;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:.35rem;}
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.22rem .7rem;border-radius:20px;font-size:.68rem;font-weight:800;}
+.badge.odendi{background:var(--success-bg);color:var(--success);border:1px solid var(--success-soft);}
+.badge.bekliyor{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-soft);}
+
+/* ── FATURA LİNK BUTONU ── */
+.btn-fatura{
+  display:inline-flex;align-items:center;gap:.35rem;
+  background:linear-gradient(135deg,var(--accent-light),#e0e9ff);
+  border:1px solid var(--accent-soft);color:var(--accent);
+  padding:.25rem .65rem;border-radius:7px;
+  font-size:.69rem;font-weight:700;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  cursor:pointer;transition:all .2s;text-decoration:none;
+}
+.btn-fatura:hover{
+  background:var(--accent);color:#fff;
+  border-color:var(--accent);
+  box-shadow:0 3px 10px rgba(45,79,214,.28);
+  transform:translateY(-1px);
+}
+
+/* ── BOŞ DURUM ── */
+.empty{text-align:center;padding:3.5rem 2rem;color:var(--muted);grid-column:1/-1;}
+.empty-icon{font-size:3.5rem;display:block;margin-bottom:1rem;opacity:.45;}
+.empty p{font-size:.88rem;font-weight:500;}
+
+/* ── RAPOR BÖLÜMÜ ── */
+.rapor-section{
+  margin-top:2rem;padding-top:1.6rem;
+  border-top:1px solid var(--border);
+}
+.rapor-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem;}
+.btn-pdf{
+  padding:.66rem 1.3rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;border:none;border-radius:var(--r-sm);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:.82rem;
+  font-weight:700;cursor:pointer;transition:all .2s;
+  display:inline-flex;align-items:center;gap:.4rem;
+  box-shadow:0 3px 14px rgba(45,79,214,.28);
+}
+.btn-pdf:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(45,79,214,.36);}
+.btn-wa{
+  padding:.66rem 1.3rem;
+  background:var(--success-bg);border:1.5px solid var(--success-soft);
+  color:var(--success);border-radius:var(--r-sm);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;
+  display:inline-flex;align-items:center;gap:.4rem;text-decoration:none;
+}
+.btn-wa:hover{background:#d3f9d8;transform:translateY(-1px);}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:1.5rem;right:1.5rem;
+  background:var(--text);color:#fff;padding:.78rem 1.3rem;
+  border-radius:var(--r);font-weight:700;font-size:.82rem;
+  z-index:9999;transform:translateY(80px);opacity:0;
+  transition:all .3s cubic-bezier(.22,1,.36,1);
+  box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:.5rem;
+}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{background:var(--success);}
+.toast.error{background:var(--danger);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .summary-grid{grid-template-columns:1fr 1fr;}
+  .content{padding:1.2rem 1rem;}
+  .hero-banner{padding:1.4rem 1.2rem;}
+  .hero-text h2{font-size:1.1rem;}
+  .hero-icon{font-size:2.2rem;}
+  .rapor-actions{flex-direction:column;}
+  .rapor-actions .btn-pdf,.rapor-actions .btn-wa{width:100%;justify-content:center;}
+  .toast{bottom:1rem;right:.75rem;left:.75rem;text-align:center;}
+  .app-header{padding:0 1rem;}
+}
+@media(max-width:400px){
+  .summary-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-brand">
+      <div class="login-logo-wrap">
+        <div class="login-logo-icon">
+          <!-- Bina/Apartman SVG ikonu -->
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 21V12h6v9"/><path d="M9 7h1m4 0h1M9 11h1m4 0h1"/></svg>
+        </div>
+        <div class="login-logo-text">
+          <h1>ApartmanYönet</h1>
+          <span>Kat Maliki Portalı</span>
+        </div>
+      </div>
+    </div>
+    <div class="login-box" id="loginBox">
+      <div class="field">
+        <label>Apartmanınız</label>
+        <select id="aptSel"></select>
+      </div>
+      <div class="field">
+        <label>Şifre</label>
+        <input type="password" id="malikPass" placeholder="••••••" onkeydown="if(event.key==='Enter')girisYap()">
+      </div>
+      <button class="btn-login" onclick="girisYap()">Giriş Yap →</button>
+      <div class="error-msg" id="errMsg">⚠ Hatalı şifre veya apartman!</div>
+    </div>
+    <div class="loading-state" id="loadingState" style="display:none;">
+      <div class="spinner"></div>
+      Veriler yükleniyor...
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="header-logo">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 21V12h6v9"/><path d="M9 7h1m4 0h1M9 11h1m4 0h1"/></svg>
+      </div>
+      <div class="header-brand-text">
+        <div class="header-apt-name" id="headerAptName">—</div>
+        <div class="header-sub">Kat Maliki Portalı</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-pill" onclick="veriYukle(false).then(()=>render())">
+        <span class="sync-dot"></span>
+        <span id="syncTime">Yenile</span>
+      </div>
+      <button class="btn-logout-top" onclick="cikisYap()">↩ Çıkış</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- Hero -->
+    <div class="hero-banner" id="heroBanner">
+      <div class="hero-text">
+        <h2 id="heroTitle">Hoş Geldiniz</h2>
+        <p id="heroSub">Apartmanınızın gider özetini aşağıda bulabilirsiniz</p>
+      </div>
+      <div class="hero-icon">🏢</div>
+    </div>
+
+    <!-- Özet Kartlar -->
+    <div class="summary-grid" id="summaryGrid"></div>
+
+    <!-- Ay Filtresi -->
+    <div class="section-header">
+      <div class="section-title">Dönem Seçimi</div>
+    </div>
+    <div class="month-filter" id="monthFilter"></div>
+
+    <!-- Giderler -->
+    <div class="section-header">
+      <div class="section-title">Gider Detayları</div>
+    </div>
+    <div class="gider-grid" id="giderGrid"></div>
+
+    <!-- Rapor -->
+    <div class="rapor-section">
+      <div class="section-title" style="margin-bottom:1rem;">Raporlar</div>
+      <div class="rapor-actions">
+        <button class="btn-pdf" onclick="pdfIndir()">📥 PDF Rapor İndir</button>
+        <button class="btn-wa" onclick="waPaylas()">💬 WhatsApp'ta Paylaş</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── SABITLER ──────────────────────────────────────
+const JSONBIN_URL  = 'https://api.jsonbin.io/v3/b';
+const JSONBIN_KEY  = '$2a$10$joBgp4EZ2PIwUb84Rw4IlO3UEeqBPAnDItIsjCbr3bH5ZZPtgk9Ja';
+const JSONBIN_BIN  = '69c41657b7ec241ddca1a99b';
+
+let data = { apartments: [], giderler: [] };
+let currentApt = null;
+let secilenAy = '';
+
+// ── VERİ YÜKLEME ──────────────────────────────────
+async function veriYukle(silent = false) {
+  if (!silent) showToast('Veriler güncelleniyor...', '');
+  try {
+    const res = await fetch(JSONBIN_URL + '/' + JSONBIN_BIN + '/latest', {
+      headers: { 'X-Master-Key': JSONBIN_KEY }
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (json.record) {
+      data = json.record;
+      const now = new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+      document.getElementById('syncTime').textContent = now + ' güncellendi';
+      if (!silent) showToast('Veriler güncellendi!', 'success');
+      return true;
+    }
+  } catch(e) {
+    if (!silent) showToast('Bağlantı hatası!', 'error');
+  }
+  return false;
+}
+
+// ── GİRİŞ ─────────────────────────────────────────
+async function sayfaYukle() {
+  document.getElementById('loadingState').style.display = 'block';
+  document.getElementById('loginBox').style.display = 'none';
+  const ok = await veriYukle(true);
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('loginBox').style.display = 'block';
+  if (ok) {
+    const sel = document.getElementById('aptSel');
+    sel.innerHTML = data.apartments.length
+      ? data.apartments.map(a => `<option value="${a.id}">${a.name}</option>`).join('')
+      : '<option value="">— Apartman bulunamadı —</option>';
+  }
+}
+
+function girisYap() {
+  const aptId = document.getElementById('aptSel').value;
+  const pass  = document.getElementById('malikPass').value;
+  const apt   = data.apartments.find(a => a.id === aptId);
+  if (apt && apt.pass === pass) {
+    currentApt = apt;
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('headerAptName').textContent = apt.name;
+    document.getElementById('heroTitle').textContent = apt.name;
+    document.getElementById('heroSub').textContent = 'Apartmanınızın gider özetini aşağıda bulabilirsiniz';
+    secilenAy = '';
+    render();
+    setInterval(() => veriYukle(true).then(() => render()), 120000);
+  } else {
+    document.getElementById('errMsg').style.display = 'block';
+    setTimeout(() => document.getElementById('errMsg').style.display = 'none', 3000);
+  }
+}
+
+function cikisYap() {
+  currentApt = null;
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('malikPass').value = '';
+}
+
+// ── RENDER ────────────────────────────────────────
+function render() {
+  if (!currentApt) return;
+  const giderler = data.giderler.filter(g => g.aptId === currentApt.id);
+  const aylar = [...new Set(giderler.map(g => g.tarih.slice(0,7)))].sort().reverse();
+
+  // Ay filtresi
+  const mf = document.getElementById('monthFilter');
+  mf.innerHTML = `<button class="month-btn ${secilenAy===''?'active':''}" onclick="setAy('')">Tümü</button>` +
+    aylar.map(a => `<button class="month-btn ${secilenAy===a?'active':''}" onclick="setAy('${a}')">${formatMonth(a)}</button>`).join('');
+
+  const filtreli = secilenAy ? giderler.filter(g => g.tarih.startsWith(secilenAy)) : giderler;
+  const total    = filtreli.reduce((s,g) => s+g.tutar, 0);
+  const odendi   = filtreli.filter(g => g.odeme==='odendi').reduce((s,g) => s+g.tutar, 0);
+  const bekliyor = filtreli.filter(g => g.odeme==='bekliyor').reduce((s,g) => s+g.tutar, 0);
+
+  // Özet
+  document.getElementById('summaryGrid').innerHTML = `
+    <div class="sum-card">
+      <div class="sum-card-accent blue"></div>
+      <div class="sum-label">Toplam Gider</div>
+      <div class="sum-card-inner">
+        <div>
+          <div class="sum-value">${fmt(total)} ₺</div>
+        </div>
+        <div class="sum-icon-wrap blue">💰</div>
+      </div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-card-accent green"></div>
+      <div class="sum-label">Ödenen</div>
+      <div class="sum-card-inner">
+        <div>
+          <div class="sum-value success">${fmt(odendi)} ₺</div>
+        </div>
+        <div class="sum-icon-wrap green">✅</div>
+      </div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-card-accent ${bekliyor>0?'red':'green'}"></div>
+      <div class="sum-label">Bekleyen</div>
+      <div class="sum-card-inner">
+        <div>
+          <div class="sum-value ${bekliyor>0?'danger':''}">${fmt(bekliyor)} ₺</div>
+        </div>
+        <div class="sum-icon-wrap ${bekliyor>0?'red':'green'}">${bekliyor>0?'⏳':'✨'}</div>
+      </div>
+    </div>`;
+
+  // Gider kartları
+  if (!filtreli.length) {
+    document.getElementById('giderGrid').innerHTML = `
+      <div class="empty">
+        <span class="empty-icon">📭</span>
+        <p>Bu dönemde gider kaydı bulunmuyor</p>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('giderGrid').innerHTML = filtreli
+    .sort((a,b) => b.tarih.localeCompare(a.tarih))
+    .map(g => {
+      // Fatura linki butonu — artık Google Drive linki
+      let faturaBtn = '';
+      if (g.fatura && g.fatura !== '__pdf__') {
+        // Eski base64 görsel veya yeni Drive linki kontrolü
+        const isLink = g.fatura.startsWith('http');
+        if (isLink) {
+          faturaBtn = `<a class="btn-fatura" href="${g.fatura}" target="_blank" rel="noopener">📎 Faturayı Görüntüle</a>`;
+        }
+        // Eski base64 kayıtlar için hiçbir şey göstermiyoruz (link olmadığından)
+      }
+      return `
+        <div class="gider-card">
+          <div class="gider-card-top">
+            <span class="gider-tur">${g.tur}</span>
+            <span class="gider-tutar">${fmt(g.tutar)} ₺</span>
+          </div>
+          <div class="gider-desc">${g.aciklama || 'Açıklama eklenmemiş'}</div>
+          <div class="gider-footer">
+            <span class="gider-tarih">📅 ${formatDate(g.tarih)}</span>
+            <div style="display:flex;align-items:center;gap:.4rem;">
+              ${faturaBtn}
+              <span class="badge ${g.odeme}">${g.odeme==='odendi'?'✓ Ödendi':'⏳ Bekliyor'}</span>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+}
+
+function setAy(ay) {
+  secilenAy = ay;
+  render();
+}
+
+// ── PDF ───────────────────────────────────────────
+function trFix(str) {
+  if (!str) return '';
+  return str
+    .replace(/ş/g,'s').replace(/Ş/g,'S').replace(/ı/g,'i').replace(/İ/g,'I')
+    .replace(/ğ/g,'g').replace(/Ğ/g,'G').replace(/ü/g,'u').replace(/Ü/g,'U')
+    .replace(/ö/g,'o').replace(/Ö/g,'O').replace(/ç/g,'c').replace(/Ç/g,'C');
+}
+
+function pdfIndir() {
+  const giderler = data.giderler.filter(g => g.aptId===currentApt.id && (!secilenAy||g.tarih.startsWith(secilenAy)));
+  const total    = giderler.reduce((s,g)=>s+g.tutar,0);
+  const odendi   = giderler.filter(g=>g.odeme==='odendi').reduce((s,g)=>s+g.tutar,0);
+  const bekliyor = giderler.filter(g=>g.odeme==='bekliyor').reduce((s,g)=>s+g.tutar,0);
+  const {jsPDF}  = window.jspdf;
+  const doc = new jsPDF();
+  const W=210, M=15;
+
+  doc.setFillColor(248,249,255); doc.rect(0,0,W,297,'F');
+  doc.setFillColor(45,79,214); doc.rect(0,0,W,42,'F');
+  doc.setFillColor(66,99,235); doc.rect(0,35,W,7,'F');
+  doc.setFillColor(255,255,255); doc.circle(M+10,21,7,'F');
+  doc.setTextColor(45,79,214); doc.setFontSize(9); doc.setFont('helvetica','bold');
+  doc.text('AY',M+10,24,{align:'center'});
+  doc.setTextColor(255,255,255); doc.setFontSize(16); doc.setFont('helvetica','bold');
+  doc.text('APARTMAN YONET',M+22,17);
+  doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(180,195,255);
+  doc.text('Aylik Gider Raporu',M+22,25);
+  doc.setFontSize(7.5); doc.setTextColor(200,210,255);
+  doc.text('Olusturma: '+new Date().toLocaleDateString('tr-TR'),W-M,12,{align:'right'});
+
+  let y=56;
+  doc.setTextColor(20,24,41); doc.setFontSize(14); doc.setFont('helvetica','bold');
+  doc.text(trFix(currentApt.name),M,y);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(123,130,168);
+  doc.text(trFix(secilenAy?formatMonth(secilenAy):'Tum Donem'),M,y+7);
+  doc.setDrawColor(221,228,244); doc.setLineWidth(0.5);
+  doc.line(M,y+12,W-M,y+12);
+
+  y+=20;
+  const boxes=[
+    [M,y,52,22,'TOPLAM GIDER',fmt(total)+' TL',[45,79,214],[235,240,255]],
+    [M+58,y,52,22,'ODENEN',fmt(odendi)+' TL',[43,138,62],[235,251,238]],
+    [M+116,y,52,22,'BEKLEYEN',fmt(bekliyor)+' TL',[201,42,42],[255,245,245]],
+  ];
+  boxes.forEach(([x,by,w,h,label,val,rgb,bg])=>{
+    doc.setFillColor(...bg); doc.roundedRect(x,by,w,h,4,4,'F');
+    doc.setDrawColor(...rgb); doc.setLineWidth(0.8); doc.roundedRect(x,by,w,h,4,4,'S');
+    doc.setTextColor(...rgb); doc.setFontSize(6.5); doc.setFont('helvetica','bold');
+    doc.text(label,x+w/2,by+8,{align:'center'});
+    doc.setFontSize(11);
+    doc.text(val,x+w/2,by+17,{align:'center'});
+  });
+
+  y+=30;
+  doc.setFillColor(20,24,41); doc.roundedRect(M,y,W-2*M,9,2,2,'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(7); doc.setFont('helvetica','bold');
+  const cols=[M+3,M+30,M+75,M+128,M+155];
+  ['TARIH','TUR','ACIKLAMA','TUTAR','DURUM'].forEach((h,i)=>doc.text(h,cols[i],y+6));
+  y+=12;
+
+  giderler.sort((a,b)=>b.tarih.localeCompare(a.tarih)).forEach((g,i)=>{
+    if(y>272){doc.addPage();doc.setFillColor(248,249,255);doc.rect(0,0,W,297,'F');y=20;}
+    if(i%2===0){doc.setFillColor(245,247,255);doc.rect(M,y-4,W-2*M,9,'F');}
+    else{doc.setFillColor(255,255,255);doc.rect(M,y-4,W-2*M,9,'F');}
+    doc.setTextColor(100,105,130); doc.setFontSize(7.5); doc.setFont('helvetica','normal');
+    doc.text(formatDate(g.tarih),cols[0],y);
+    doc.setFillColor(235,240,255); doc.roundedRect(cols[1]-1,y-4,38,8,2,2,'F');
+    doc.setTextColor(45,79,214); doc.setFontSize(7); doc.setFont('helvetica','bold');
+    doc.text(trFix(g.tur.substring(0,12)),cols[1]+1,y);
+    doc.setTextColor(100,105,130); doc.setFont('helvetica','normal'); doc.setFontSize(7.5);
+    doc.text(trFix((g.aciklama||'—').substring(0,22)),cols[2],y);
+    doc.setFont('helvetica','bold'); doc.setTextColor(45,79,214);
+    doc.text(fmt(g.tutar)+' TL',cols[3],y);
+    if(g.odeme==='odendi'){
+      doc.setFillColor(235,251,238); doc.roundedRect(cols[4]-1,y-4,30,8,2,2,'F');
+      doc.setTextColor(43,138,62); doc.setFontSize(7); doc.setFont('helvetica','bold');
+      doc.text('Odendi',cols[4]+1,y);
+    }else{
+      doc.setFillColor(255,245,245); doc.roundedRect(cols[4]-1,y-4,30,8,2,2,'F');
+      doc.setTextColor(201,42,42); doc.setFontSize(7); doc.setFont('helvetica','bold');
+      doc.text('Bekliyor',cols[4]+1,y);
+    }
+    doc.setDrawColor(221,228,244); doc.setLineWidth(0.2);
+    doc.line(M,y+4,W-M,y+4);
+    y+=10;
+  });
+
+  y+=3;
+  doc.setFillColor(45,79,214); doc.roundedRect(M,y,W-2*M,11,3,3,'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(9); doc.setFont('helvetica','bold');
+  doc.text('GENEL TOPLAM',cols[2],y+7.5);
+  doc.text(fmt(total)+' TL',W-M-3,y+7.5,{align:'right'});
+
+  const fY=285;
+  doc.setDrawColor(200,210,235); doc.setLineWidth(0.4);
+  doc.line(M,fY,W-M,fY);
+  doc.setTextColor(170,175,200); doc.setFontSize(6.5); doc.setFont('helvetica','normal');
+  doc.text('ApartmanYonet Kat Maliki Portali',M,fY+5);
+  doc.text(new Date().toLocaleDateString('tr-TR'),W-M,fY+5,{align:'right'});
+
+  mobileSavePDF(doc, 'Rapor_'+trFix(currentApt.name)+'_'+(secilenAy||'tum')+'.pdf');
+  showToast('PDF indirildi!','success');
+}
+
+function waPaylas() {
+  const giderler = data.giderler.filter(g => g.aptId===currentApt.id && (!secilenAy||g.tarih.startsWith(secilenAy)));
+  const total    = giderler.reduce((s,g)=>s+g.tutar,0);
+  const odendi   = giderler.filter(g=>g.odeme==='odendi').reduce((s,g)=>s+g.tutar,0);
+  const bekliyor = giderler.filter(g=>g.odeme==='bekliyor').reduce((s,g)=>s+g.tutar,0);
+  let msg = `🏢 *${currentApt.name}* — ${secilenAy?formatMonth(secilenAy):'Tüm Dönem'}\n\n`;
+  msg += `💰 Toplam: *${fmt(total)} ₺*\n✅ Ödenen: ${fmt(odendi)} ₺\n⏳ Bekleyen: ${fmt(bekliyor)} ₺\n\n📋 *Giderler:*\n`;
+  giderler.forEach(g => {
+    msg += `• ${g.tur} — ${fmt(g.tutar)} ₺ (${formatDate(g.tarih)})\n`;
+    if (g.aciklama) msg += `  _${g.aciklama}_\n`;
+  });
+  msg += `\n_ApartmanYönet Kat Maliki Portalı_`;
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+}
+
+function mobileSavePDF(doc, fileName) {
+  try {
+    const blob = doc.output('blob');
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = fileName; a.target = '_blank';
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+  } catch(e) {
+    try {
+      const dataUri = doc.output('datauristring');
+      const win = window.open();
+      if (win) win.document.write('<iframe src="'+dataUri+'" style="width:100%;height:100vh;border:none"></iframe>');
+      else doc.save(fileName);
+    } catch(e2) { doc.save(fileName); }
+  }
+}
+
+// ── YARDIMCILAR ──────────────────────────────────
+function fmt(n){ return (n||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function formatDate(d){
+  if(!d) return '—';
+  const [y,m,day]=d.split('-');
+  const months=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+  return `${parseInt(day)} ${months[parseInt(m)-1]} ${y}`;
+}
+function formatMonth(m){
+  if(!m) return '—';
+  const [y,mo]=m.split('-');
+  const months=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  return `${months[parseInt(mo)-1]} ${y}`;
+}
+function showToast(msg, type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast'+(type?' '+type:'')+' show';
+  setTimeout(()=>{ t.className='toast'+(type?' '+type:''); },3000);
+}
+
+// ── BAŞLAT ────────────────────────────────────────
+sayfaYukle();
+</script>
+</body>
+</html>
